@@ -1,5 +1,9 @@
 # Versions-Historie
 
+- 1.14.1 @ 29.11.2026 17:43
+  - update submodule CommonStubs
+    - Fix: _GetArrayElem()_ liefert den Default, wenn die Daten kein Array sind
+
 - 1.14 @ 29.11.2026 15:03
   - Fix: Behandlung von Abbruch des Datenempfangs (unvollständige Antwort wird als Fehler gewertet)
   - Fix: Timer wurde nach Systemstart auch bei deaktivierter bzw. ungültig konfigurierter Instanz gestartet
