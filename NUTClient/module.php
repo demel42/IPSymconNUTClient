@@ -83,7 +83,9 @@ class NUTClient extends IPSModule
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
         if ($message == IPS_KERNELMESSAGE && $data[0] == KR_READY) {
-            $this->SetUpdateInterval();
+            if ($this->CheckStatus() != self::$STATUS_INVALID) {
+                $this->SetUpdateInterval();
+            }
         }
     }
 
@@ -118,7 +120,7 @@ class NUTClient extends IPSModule
         $varList = [];
 
         $identList = [];
-        $use_fields = json_decode($this->ReadPropertyString('use_fields'), true);
+        $use_fields = $this->GetListProperty('use_fields');
         $fieldMap = $this->getFieldMap();
         foreach ($fieldMap as $map) {
             $ident = $this->GetArrayElem($map, 'ident', '');
@@ -156,7 +158,7 @@ class NUTClient extends IPSModule
 
         $vpos = 50;
 
-        $add_fields = json_decode($this->ReadPropertyString('add_fields'), true);
+        $add_fields = $this->GetListProperty('add_fields');
         foreach ($add_fields as $field) {
             $this->SendDebug(__FUNCTION__, 'field=' . print_r($field, true), 0);
             $ident = $this->GetArrayElem($field, 'ident', '');
@@ -199,7 +201,10 @@ class NUTClient extends IPSModule
         $ups_list = $this->ExecuteList('UPS', '');
         if ($ups_list == false) {
             $this->MaintainStatus(self::$IS_NOSERVICE);
-            return false;
+            if (IPS_GetKernelRunlevel() == KR_READY) {
+                $this->SetUpdateInterval();
+            }
+            return;
         }
         $ups_found = false;
         foreach ($ups_list as $ups) {
@@ -210,7 +215,7 @@ class NUTClient extends IPSModule
         if ($ups_found == false) {
             $this->MaintainTimer('UpdateData', 0);
             $this->MaintainStatus(self::$IS_UPSIDUNKNOWN);
-            return false;
+            return;
         }
 
         $this->MaintainStatus(IS_ACTIVE);
@@ -225,6 +230,16 @@ class NUTClient extends IPSModule
         $sec = $this->ReadPropertyInteger('update_interval');
         $msec = $sec > 0 ? $sec * 1000 : 0;
         $this->MaintainTimer('UpdateData', $msec);
+    }
+
+    private function GetListProperty(string $name)
+    {
+        $list = @json_decode((string) $this->ReadPropertyString($name), true);
+        if (is_array($list) == false) {
+            $this->SendDebug(__FUNCTION__, 'invalid json in property ' . $name, 0);
+            $list = [];
+        }
+        return $list;
     }
 
     private function findVariables($objID, &$objList)
@@ -315,7 +330,7 @@ class NUTClient extends IPSModule
 
         $values = [];
         $fieldMap = $this->getFieldMap();
-        $use_fields = json_decode($this->ReadPropertyString('use_fields'), true);
+        $use_fields = $this->GetListProperty('use_fields');
         foreach ($fieldMap as $map) {
             $ident = $this->GetArrayElem($map, 'ident', '');
             $desc = $this->GetArrayElem($map, 'desc', '');
@@ -537,7 +552,7 @@ class NUTClient extends IPSModule
             $b = false;
             $vars = $this->ExecuteList('VAR', '');
             if (is_array($vars)) {
-                $use_fields = json_decode($this->ReadPropertyString('use_fields'), true);
+                $use_fields = $this->GetListProperty('use_fields');
                 foreach ($use_fields as $field) {
                     $use = (bool) $this->GetArrayElem($field, 'use', false);
                     if (!$use) {
@@ -560,9 +575,9 @@ class NUTClient extends IPSModule
                     }
                 }
 
-                $add_fields = json_decode($this->ReadPropertyString('add_fields'), true);
+                $add_fields = $this->GetListProperty('add_fields');
                 foreach ($add_fields as $field) {
-                    $ident = $field['ident'];
+                    $ident = $this->GetArrayElem($field, 'ident', '');
                     $found = false;
                     foreach ($vars as $var) {
                         if ($ident == $var['varname']) {
@@ -659,7 +674,7 @@ class NUTClient extends IPSModule
         $identS = implode(',', $identV);
         $this->SendDebug(__FUNCTION__, 'known idents=' . $identS, 0);
 
-        $use_fields = json_decode($this->ReadPropertyString('use_fields'), true);
+        $use_fields = $this->GetListProperty('use_fields');
         $use_fieldsV = [];
         foreach ($use_fields as $field) {
             if ((bool) $this->GetArrayElem($field, 'use', false)) {
@@ -691,20 +706,7 @@ class NUTClient extends IPSModule
                         continue;
                     }
 
-                    if (IPS_ScriptExists($convert_script)) {
-                        $vartype = $this->GetArrayElem($field, 'vartype', -1);
-                        $info = [
-                            'InstanceID'    => $this->InstanceID,
-                            'ident'         => $ident,
-                            'vartype'       => $vartype,
-                            'value'         => $value,
-                        ];
-                        $r = IPS_RunScriptWaitEx($convert_script, $info);
-                        $this->SendDebug(__FUNCTION__, 'convert: ident=' . $ident . ', orgval=' . $value . ', value=' . ($r == false ? '<nop>' : $r), 0);
-                        if ($r != false) {
-                            $value = $r;
-                        }
-                    }
+                    $value = $this->ConvertValue($convert_script, $ident, (int) $vartype, $value);
 
                     $ident = 'DP_' . str_replace('.', '_', $ident);
                     if ($ident == 'DP_ups_status') {
@@ -751,48 +753,35 @@ class NUTClient extends IPSModule
             }
         }
 
-        $add_fields = json_decode($this->ReadPropertyString('add_fields'), true);
+        $add_fields = $this->GetListProperty('add_fields');
         foreach ($vars as $var) {
             $ident = $var['varname'];
             $value = $var['val'];
             foreach ($add_fields as $field) {
-                if ($field['ident'] != $ident) {
+                if ($this->GetArrayElem($field, 'ident', '') != $ident) {
                     continue;
                 }
 
-                if ($convert_script > 0) {
-                    $vartype = $this->GetArrayElem($field, 'vartype', -1);
-                    $info = [
-                        'InstanceID'    => $this->InstanceID,
-                        'ident'         => $ident,
-                        'vartype'       => $vartype,
-                        'value'         => $value,
-                    ];
-                    $r = IPS_RunScriptWaitEx($convert_script, $info);
-                    $this->SendDebug(__FUNCTION__, 'convert: ident=' . $ident . ', orgval=' . $value . ', value=' . ($r == false ? '<nop>' : $r), 0);
-                    if ($r != false) {
-                        $value = $r;
-                    }
-                }
+                $vartype = $this->GetArrayElem($field, 'vartype', -1);
+                $value = $this->ConvertValue($convert_script, $ident, (int) $vartype, $value);
 
+                $varIdent = 'DP_' . str_replace('.', '_', $ident);
+                $this->SendDebug(__FUNCTION__, 'use ident "' . $varIdent . '", value=' . $value, 0);
                 switch ($vartype) {
                     case VARIABLETYPE_BOOLEAN:
-                        $this->SetValue($ident, boolval($value));
+                        $this->SetValue($varIdent, filter_var($value, FILTER_VALIDATE_BOOLEAN));
                         break;
                     case VARIABLETYPE_INTEGER:
-                        $this->SetValue($ident, intval($value));
+                        $this->SetValue($varIdent, intval($value));
                         break;
                     case VARIABLETYPE_FLOAT:
-                        $this->SetValue($ident, floatval($value));
+                        $this->SetValue($varIdent, floatval($value));
                         break;
                     default:
-                        $this->SetValue($ident, $value);
+                        $this->SetValue($varIdent, (string) $value);
                         break;
                 }
-
-                $ident = 'DP_' . str_replace('.', '_', $ident);
-                $this->SendDebug(__FUNCTION__, 'use ident "' . $ident . '", value=' . $value, 0);
-                $this->SetValue($ident, $value);
+                break;
             }
         }
 
@@ -814,6 +803,27 @@ class NUTClient extends IPSModule
         $this->MaintainStatus(IS_ACTIVE);
     }
 
+    // the script returns the converted value as output; no output means "no conversion"
+    private function ConvertValue(int $convert_script, string $ident, int $vartype, $value)
+    {
+        if (IPS_ScriptExists($convert_script) == false) {
+            return $value;
+        }
+        $info = [
+            'InstanceID'    => $this->InstanceID,
+            'ident'         => $ident,
+            'vartype'       => $vartype,
+            'value'         => $value,
+        ];
+        $r = IPS_RunScriptWaitEx($convert_script, $info);
+        if (is_string($r) && $r !== '') {
+            $this->SendDebug(__FUNCTION__, 'ident=' . $ident . ', orgval=' . $value . ', value=' . $r, 0);
+            return $r;
+        }
+        $this->SendDebug(__FUNCTION__, 'ident=' . $ident . ', value=' . $value . ' => <nop>', 0);
+        return $value;
+    }
+
     private function doCommunication($fp, $cmd, $args, &$lines)
     {
         $query = $cmd;
@@ -821,18 +831,21 @@ class NUTClient extends IPSModule
             $query .= ' ' . $args;
         }
         $query .= "\n";
-        $this->SendDebug(__FUNCTION__, 'query=' . $query, 0);
+        $this->SendDebug(__FUNCTION__, 'query=' . ($cmd == 'PASSWORD' ? $cmd . ' ***' : $query), 0);
+
+        $lines = [];
         if (fwrite($fp, $query) == false) {
             $this->SendDebug(__FUNCTION__, 'fwrite() failed', 0);
-            fclose($fp);
             return false;
         }
 
         $finished = false;
         $timed_out = false;
-        $lines = [];
-        while (!feof($fp)) {
+        while (feof($fp) == false) {
             $line = fgets($fp, 1024);
+            if ($line === false) {
+                break;
+            }
             $info = stream_get_meta_data($fp);
             if ($info['timed_out']) {
                 $timed_out = true;
@@ -871,7 +884,16 @@ class NUTClient extends IPSModule
             $timed_out = true;
         }
 
-        return $timed_out;
+        if ($timed_out) {
+            $this->SendDebug(__FUNCTION__, 'socket: timeout', 0);
+            return false;
+        }
+        if ($finished == false) {
+            $this->SendDebug(__FUNCTION__, 'incomplete response (connection closed)', 0);
+            return false;
+        }
+
+        return true;
     }
 
     private function performQuery(string $cmd, string $args)
@@ -890,13 +912,9 @@ class NUTClient extends IPSModule
         }
         if (!$fp) {
             $this->SendDebug(__FUNCTION__, 'fsockopen(' . $hostname . ',' . $port . ') failed: error=' . $errstr . '(' . $errno . ')', 0);
-            $use_fields = json_decode($this->ReadPropertyString('use_fields'), true);
-            foreach ($use_fields as $field) {
-                if ($this->GetArrayElem($field, 'ident', '') == 'DP_ups_status') {
-                    $this->SetValue('DP_ups_status', self::$NUTC_STATUS_UNKNOWN);
-                    $this->SetValue('DP_ups_status_info', $this->Translate('unable to connect NUT-server'));
-                }
-            }
+            // SetValue() ignores missing variables (datapoint not used)
+            $this->SetValue('DP_ups_status', self::$NUTC_STATUS_UNKNOWN);
+            $this->SetValue('DP_ups_status_info', $this->Translate('unable to connect NUT-server'));
             $this->SetValue('LastUpdate', time());
             return false;
         }
@@ -905,11 +923,9 @@ class NUTClient extends IPSModule
         $user = $this->ReadPropertyString('user');
         $password = $this->ReadPropertyString('password');
         if ($user != '' && $password != '') {
-            $this->SendDebug(__FUNCTION__, 'user=' . $user . ', password=' . $password, 0);
+            $this->SendDebug(__FUNCTION__, 'user=' . $user . ', password=***', 0);
 
-            $timed_out = $this->doCommunication($fp, 'USERNAME', $user, $lines);
-            if ($timed_out) {
-                $this->SendDebug(__FUNCTION__, 'socket: timeout', 0);
+            if ($this->doCommunication($fp, 'USERNAME', $user, $lines) == false) {
                 fclose($fp);
                 return false;
             }
@@ -919,9 +935,7 @@ class NUTClient extends IPSModule
                 fclose($fp);
                 return false;
             }
-            $timed_out = $this->doCommunication($fp, 'PASSWORD', $password, $lines);
-            if ($timed_out) {
-                $this->SendDebug(__FUNCTION__, 'socket: timeout', 0);
+            if ($this->doCommunication($fp, 'PASSWORD', $password, $lines) == false) {
                 fclose($fp);
                 return false;
             }
@@ -933,12 +947,10 @@ class NUTClient extends IPSModule
             }
         }
 
-        $lines = [];
-        $timed_out = $this->doCommunication($fp, $cmd, $args, $lines);
+        $ok = $this->doCommunication($fp, $cmd, $args, $lines);
 
         fclose($fp);
-        if ($timed_out) {
-            $this->SendDebug(__FUNCTION__, 'socket: timeout', 0);
+        if ($ok == false) {
             return false;
         }
         if ($lines == []) {
@@ -1128,6 +1140,9 @@ class NUTClient extends IPSModule
             return false;
         }
         $lines = $this->performQuery('SET', 'VAR ' . $upsname . ' ' . $varname . ' "' . $value . '"');
+        if ($lines == false) {
+            return false;
+        }
         $err = $this->extractError($lines);
         if ($err != false) {
             $this->SendDebug(__FUNCTION__, 'got error ' . $err, 0);
@@ -1146,6 +1161,9 @@ class NUTClient extends IPSModule
             return false;
         }
         $lines = $this->performQuery('INSTCMD', $upsname . ' ' . $cmdname);
+        if ($lines == false) {
+            return false;
+        }
         $err = $this->extractError($lines);
         if ($err != false) {
             $this->SendDebug(__FUNCTION__, 'got error ' . $err, 0);
@@ -1184,6 +1202,9 @@ class NUTClient extends IPSModule
             return false;
         }
         $lines = $this->performQuery('LOGIN', $upsname);
+        if ($lines == false) {
+            return false;
+        }
         $err = $this->extractError($lines);
         if ($err != false) {
             $this->SendDebug(__FUNCTION__, 'got error ' . $err, 0);
@@ -1197,6 +1218,9 @@ class NUTClient extends IPSModule
         $this->SendDebug(__FUNCTION__, '', 0);
 
         $lines = $this->performQuery('LOGOUT', '');
+        if ($lines == false) {
+            return false;
+        }
         $err = $this->extractError($lines);
         if ($err != false) {
             $this->SendDebug(__FUNCTION__, 'got error ' . $err, 0);
