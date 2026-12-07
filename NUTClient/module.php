@@ -483,7 +483,7 @@ class NUTClient extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
+        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
@@ -831,7 +831,8 @@ class NUTClient extends IPSModule
             $query .= ' ' . $args;
         }
         $query .= "\n";
-        $this->SendDebug(__FUNCTION__, 'query=' . ($cmd == 'PASSWORD' ? $cmd . ' ***' : $query), 0);
+        $masked = $cmd == 'PASSWORD' && $this->GetUnmaskSecretsUntil() == 0;
+        $this->SendDebug(__FUNCTION__, 'query=' . ($masked ? $cmd . ' ***' : $query), 0);
 
         $lines = [];
         if (fwrite($fp, $query) == false) {
@@ -923,7 +924,7 @@ class NUTClient extends IPSModule
         $user = $this->ReadPropertyString('user');
         $password = $this->ReadPropertyString('password');
         if ($user != '' && $password != '') {
-            $this->SendDebug(__FUNCTION__, 'user=' . $user . ', password=***', 0);
+            $this->SendDebug(__FUNCTION__, 'user=' . $user . ', ' . $this->MaskSecrets('password=' . $password, [$password]), 0);
 
             if ($this->doCommunication($fp, 'USERNAME', $user, $lines) == false) {
                 fclose($fp);

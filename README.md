@@ -81,7 +81,7 @@ hier finden sich die wichtigsten Datenpunkte; für jeder Datenpunkt wird vom Mod
 2. _zusätzliche Datenpunkte_<br>
 da es in dem Standard sehr viele Datenpunkte gibt und diese auch sogar variabel sind, können hierüber zusätzliche Datenpunkte angegeben werden. An dieser Stelle wird neben der Bezeichung auch der Varioablentyp definiert. Bezeichnung und Variablenprofil muss manuell dann im Objektbaum angepasst werden.
 
-Eine Übersicht der verfügbaren Variablen ist über die Schaltfläche _Beschreibung der Varіablen_ erreichbar (siehe [hier](https://networkupstools.org/docs/user-manual.chunked/apcs01.html#_examples)). Die von dem NUT-Server bereitgestellten Variablen kann man sich mittels _Anzeige der Variablen_ anschauen.
+Eine Übersicht der verfügbaren Variablen ist über die Schaltfläche _Beschreibung der Variablen_ erreichbar (siehe [hier](https://networkupstools.org/docs/user-manual.chunked/apcs01.html#_examples)). Die von dem NUT-Server bereitgestellten Variablen kann man sich mittels _Anzeige der Variablen_ anschauen.
 
 Um Daten vor dem Speicherung zu können gibt es ein optionales Script, ein Muster findet sich in _docs/convert_script.php_.
 
@@ -125,6 +125,8 @@ führt alle Unterkommandos von Typ _LOGIN_ aus.
 `NUTC_ExecuteLogout(int $InstanzID);`
 führt alle Unterkommandos von Typ _LOGOUT_ aus.
 
+Hinweis zu _LOGIN_/_LOGOUT_: jeder Aufruf baut eine eigene Verbindung zum NUT-Server auf und schließt sie danach wieder; die Anmeldung gilt daher nur für diesen einen Aufruf. Damit lässt sich prüfen, ob der Server die Anmeldung annimmt; eine dauerhafte Anmeldung an der USV (wie bei _upsmon_) ist es nicht. Für _SET_ und _INSTCMD_ ist _LOGIN_ nicht erforderlich, Benutzer und Passwort werden bei jeder Verbindung mitgeschickt.
+
 Die Nutzung der FUnktionen hängt aber von dem NUT-Server ab und setzt auch Kenntniss der [NUT-Dokumentation](https://networkupstools.org/) voraus!
 
 ## 5. Konfiguration
@@ -150,6 +152,8 @@ Die Nutzung der FUnktionen hängt aber von dem NUT-Server ab und setzt auch Kenn
 |                                       |          |              | |
 | Werte konvertieren                    | integer  |              | ein Script um enpfangene Daten anzupassen, bevor gespeichert wird |
 |                                       |          |              | |
+
+Das Passwort erscheint im Debug normalerweise maskiert (`***`); im Panel _Information_ kann es für eine begrenzte Zeit unmaskiert angezeigt werden (_Geheimnisse im Debug anzeigen_).
 
 #### Variablenprofile
 

@@ -1,5 +1,14 @@
 # Versions-Historie
 
+- 1.15 @ 07.12.2026 12:17
+  - Änderung: das Passwort lässt sich im Panel „Information“ für eine begrenzte Zeit im Debug einblenden (sonst weiterhin maskiert)
+  - Fix: Schreibfehler in der Dokumentation
+  - Änderung: README: Hinweis, dass LOGIN/LOGOUT nur für den einzelnen Aufruf gelten
+  - update submodule CommonStubs
+    - MaskSecrets(), optional unmaskierte Ausgabe im Panel „Information“
+    - GetOAuthState(), CheckOAuthState(), ClearOAuthState(), UnregisterOAuth()
+    - Fix UnregisterHook()
+
 - 1.14.1 @ 29.11.2026 17:43
   - interne Änderungen
     - GitHub-Action (Style-Check) entfernt
