@@ -223,40 +223,7 @@ trait NUTClientLocalLib
     {
         // Laufzeit in Sekunden als Dauer: s, ab 1 Minute in min, ab 1 Stunde in h
         if ($profile == 'NUTC.sec') {
-            $intervals = [];
-            $steps = [
-                [0, 60, 1, ' s', 0],
-                [60, 3600, 60, ' min', 0],
-                [3600, 1e15, 3600, ' h', 1],
-            ];
-            foreach ($steps as $step) {
-                $intervals[] = [
-                    'IntervalMinValue'   => (float) $step[0],
-                    'IntervalMaxValue'   => (float) $step[1] - 0.000001,
-                    'ConstantActive'     => false,
-                    'ConstantValue'      => '',
-                    'ConversionFactor'   => $step[2],
-                    'PrefixActive'       => false,
-                    'PrefixValue'        => '',
-                    'SuffixActive'       => true,
-                    'SuffixValue'        => $step[3],
-                    'DigitsActive'       => true,
-                    'DigitsValue'        => $step[4],
-                    'IconActive'         => false,
-                    'IconValue'          => '',
-                    'ColorActive'        => false,
-                    'ColorValue'         => -1,
-                    'ContentColorActive' => false,
-                    'ContentColorValue'  => -1,
-                ];
-            }
-            return [
-                'PRESENTATION'     => VARIABLE_PRESENTATION_VALUE_PRESENTATION,
-                'SUFFIX'           => ' s',
-                'ICON'             => 'Clock',
-                'INTERVALS_ACTIVE' => true,
-                'INTERVALS'        => json_encode($intervals),
-            ];
+            return $this->DurationPresentation('s', 'h', 'Clock');
         }
 
         $def = $this->ModuleVarProfile($profile);
