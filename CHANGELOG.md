@@ -1,5 +1,19 @@
 # Versions-Historie
 
+- 1.16 @ 17.12.2026 08:39
+  - Neu: optional Darstellungen statt Variablenprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen); bei Darstellungen werden keine Variablenprofile mehr angelegt, nicht mehr benutzte lassen sich im Experten-Bereich löschen
+  - Neu: bei Darstellungen Laufzeit (Akku) als Dauer in s, min bzw. h
+  - Änderung: Konfigurationsformular: Panel „Protokollierung und Debug“ (Passwort unmaskiert im Debug), Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
+  - Änderung: Variablenprofile werden erst beim Übernehmen der Konfiguration angelegt
+  - Änderung: Mindestversion Symcon 8.0
+  - Fix: Liste der Variablenprofile in der Dokumentation
+  - update submodule CommonStubs
+    - Darstellungen statt Variablenprofilen
+    - Formular: Panel „Protokollierung und Debug“, Modul-Informationen als Dialog und auch im Debug
+    - Darstellungen: negative Werte in roter Schrift, Wertanzeige mit Abstufung der Einheit
+    - Prüfung von Werten gegen die Profil-Definition auch ohne angelegtes Variablenprofil
+    - ApiCallCollect(): wechselnde Zahlen im Fehlertext von curl vereinheitlicht
+
 - 1.15 @ 07.12.2026 12:17
   - Änderung: das Passwort lässt sich im Panel „Information“ für eine begrenzte Zeit im Debug einblenden (sonst weiterhin maskiert)
   - Fix: Schreibfehler in der Dokumentation

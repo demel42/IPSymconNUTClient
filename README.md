@@ -1,6 +1,6 @@
 # IPSymconNUT
 
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-6.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -22,7 +22,7 @@ Abfrage der Daten einer USV via Network-UPS-Tool (**NUT**)
 
 ## 2. Voraussetzungen
 
- - IP-Symcon ab Version 6.0
+ - Symcon ab Version 8.0
  - eine USV mit eingerichtetem NUT-Server, z.B. eine an einer Synology Diskstation angeschlossene USV
 
 ## 3. Installation
@@ -152,22 +152,37 @@ Die Nutzung der FUnktionen hängt aber von dem NUT-Server ab und setzt auch Kenn
 |                                       |          |              | |
 | Werte konvertieren                    | integer  |              | ein Script um enpfangene Daten anzupassen, bevor gespeichert wird |
 |                                       |          |              | |
+| Darstellungen statt Variablenprofilen verwenden | boolean | _[1]_ | ab Symcon 9.0 _[1]_ |
 
-Das Passwort erscheint im Debug normalerweise maskiert (`***`); im Panel _Information_ kann es für eine begrenzte Zeit unmaskiert angezeigt werden (_Geheimnisse im Debug anzeigen_).
+_[1]_: Darstellungen statt Variablenprofilen<br>
+Variablen erhalten statt der Variablenprofile eine Darstellung (_Wertanzeige_; der USV-Status mit Text und Farbe, Laufzeiten als Dauer in s, min bzw. h), ebenso die Variablen mit Standardprofilen (`~UnixTimestamp` als _Datum/Uhrzeit_). Zusätzliche Datenpunkte bekommen wie bisher keine Vorgabe.
+Bei Darstellungen legt das Modul keine Variablenprofile an; vorhandene bleiben erhalten und lassen sich im Experten-Bereich mit „Nicht mehr benutzte Variablenprofile löschen“ entfernen (nur Profile, die keine Variable mehr verwendet; Verwendung z. B. in Skripten wird nicht geprüft).
+Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Eine eigene Darstellung bzw. ein eigenes Profil an einer Variable hat Vorrang.
+
+Das Passwort erscheint im Debug normalerweise maskiert (`***`); im Panel _Protokollierung und Debug_ kann es für eine begrenzte Zeit unmaskiert angezeigt werden.
+
+#### Aktionen
+
+| Bezeichnung                | Beschreibung |
+| :------------------------- | :----------- |
+| Zugang prüfen              | Verbindung zum NUT-Server und USV-ID prüfen |
+| Anzeige der Variablen      | alle Datenpunkte der USV anzeigen |
+| Beschreibung der Variablen | Link zur NUT-Dokumentation der Datenpunkte |
+| Aktualisiere Daten         | Daten sofort abrufen |
+| Experten-Bereich           | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen, Modul-Informationen, Ressourcenverbrauch |
 
 #### Variablenprofile
 
-Es werden folgende Variablenprofile angelegt:
+Es werden folgende Variablenprofile angelegt (nur ohne Darstellungen, s. _[1]_):
 * Integer<br>
 NUTC.Frequency,
-NUTC.Percent,
-NUTC.sec,
 NUTC.sec,
 NUTC.Status
 
 * Float<br>
 NUTC.Capacity,
 NUTC.Current,
+NUTC.Percent,
 NUTC.Power,
 NUTC.Temperature,
 NUTC.Voltage

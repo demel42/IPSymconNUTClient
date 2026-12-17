@@ -43,10 +43,10 @@ class NUTClient extends IPSModule
         $this->RegisterPropertyString('add_fields', '[]');
         $this->RegisterPropertyInteger('convert_script', 0);
 
+        $this->RegisterPresentationProperty();
+
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->InstallVarProfiles(false);
 
         $this->RegisterTimer('UpdateData', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "UpdateData", "");');
 
@@ -92,6 +92,11 @@ class NUTClient extends IPSModule
     public function ApplyChanges()
     {
         parent::ApplyChanges();
+
+        // Variablenprofile nur ohne Darstellungen anlegen; vorhandene bleiben erhalten
+        if ($this->UsePresentation() == false) {
+            $this->InstallVarProfiles(false);
+        }
 
         $propertyNames = ['convert_script'];
         $this->MaintainReferences($propertyNames);
@@ -139,7 +144,7 @@ class NUTClient extends IPSModule
             $vartype = $this->GetArrayElem($map, 'type', '');
             $varprof = $this->GetArrayElem($map, 'prof', '');
             $this->SendDebug(__FUNCTION__, 'register variable: ident=' . $ident . ', vartype=' . $vartype . ', varprof=' . $varprof . ', use=' . $this->bool2str($use), 0);
-            $r = $this->MaintainVariable($ident, $this->Translate($desc), $vartype, $varprof, $vpos++, $use);
+            $r = $this->CommonMaintainVariable($ident, $this->Translate($desc), (int) $vartype, $varprof, $vpos++, $use, false);
             if ($r == false) {
                 $this->SendDebug(__FUNCTION__, 'failed to register variable', 0);
             }
@@ -148,7 +153,7 @@ class NUTClient extends IPSModule
             if ($ident == 'DP_ups_status') {
                 $ident .= '_info';
                 $this->SendDebug(__FUNCTION__, 'additional register variable: ident=' . $ident, 0);
-                $r = $this->MaintainVariable($ident, $this->Translate('Additional status'), VARIABLETYPE_STRING, '', $vpos++, $use);
+                $r = $this->CommonMaintainVariable($ident, $this->Translate('Additional status'), VARIABLETYPE_STRING, '', $vpos++, $use, false);
                 if ($r == false) {
                     $this->SendDebug(__FUNCTION__, 'failed to register variable', 0);
                 }
@@ -169,7 +174,7 @@ class NUTClient extends IPSModule
             $desc = $ident;
             $ident = 'DP_' . str_replace('.', '_', $ident);
             $this->SendDebug(__FUNCTION__, 'register variable: ident=' . $ident . ', vartype=' . $vartype, 0);
-            $r = $this->MaintainVariable($ident, $desc, $vartype, '', $vpos++, true);
+            $r = $this->CommonMaintainVariable($ident, $desc, (int) $vartype, '', $vpos++, true, false);
             if ($r == false) {
                 $this->SendDebug(__FUNCTION__, 'failed to register variable', 0);
             }
@@ -178,7 +183,7 @@ class NUTClient extends IPSModule
 
         $vpos = 100;
 
-        $this->MaintainVariable('LastUpdate', $this->Translate('Last update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
+        $this->CommonMaintainVariable('LastUpdate', $this->Translate('Last update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true, false);
 
         $objList = [];
         $this->findVariables($this->InstanceID, $objList);
@@ -432,6 +437,10 @@ class NUTClient extends IPSModule
             'caption' => 'Variables',
         ];
 
+        $formElements[] = $this->GetPresentationFormItem();
+
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements(true));
+
         return $formElements;
     }
 
@@ -442,7 +451,7 @@ class NUTClient extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -480,10 +489,10 @@ class NUTClient extends IPSModule
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
+                $this->GetInformationFormItem(),
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
