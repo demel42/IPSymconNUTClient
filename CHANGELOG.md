@@ -1,5 +1,13 @@
 # Versions-Historie
 
+- 2.0 @ 20.12.2026 09:30
+  - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
+    - die Statusvariablen sind schreibgeschützt, `SetValue()` aus eigenen Skripten ist nicht mehr möglich
+  - Änderung: Mindestversion Symcon 8.2
+  - interne Änderungen
+  - update submodule CommonStubs
+    - Unterstützung von `IPSModuleStrict`
+
 - 1.16 @ 18.12.2026 15:00
   - Neu: optional Darstellungen statt Variablenprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen); bei Darstellungen werden keine Variablenprofile mehr angelegt, nicht mehr benutzte lassen sich im Experten-Bereich löschen
   - Neu: bei Darstellungen Laufzeit (Akku) als Dauer in s, min bzw. h

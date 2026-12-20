@@ -4,9 +4,9 @@
 	"name": "NUTClient",
 	"url": "https://github.com/demel42/IPSymconNUTClient",
 	"compatibility": {
-		"version": "8.0"
+		"version": "8.2"
 	},
-	"version": "1.16",
-	"build": 68,
-	"date": 1797602455
+	"version": "2.0",
+	"build": 69,
+	"date": 1797755423
 }

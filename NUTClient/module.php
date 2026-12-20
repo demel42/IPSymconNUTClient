@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class NUTClient extends IPSModule
+class NUTClient extends IPSModuleStrict
 {
     use NUTClient\StubsCommonLib;
     use NUTClientLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,7 +22,7 @@ class NUTClient extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -36,7 +36,7 @@ class NUTClient extends IPSModule
 
         $this->RegisterPropertyString('upsname', 'ups');
 
-        $this->RegisterPropertyInteger('update_interval', '30');
+        $this->RegisterPropertyInteger('update_interval', 30);
 
         $this->RegisterPropertyString('use_fields', '[]');
 
@@ -53,7 +53,7 @@ class NUTClient extends IPSModule
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
 
-    private function CheckModuleConfiguration()
+    private function CheckModuleConfiguration(): array
     {
         $r = [];
 
@@ -78,7 +78,7 @@ class NUTClient extends IPSModule
         return $r;
     }
 
-    public function Migrate($JSONData)
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -90,7 +90,7 @@ class NUTClient extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function MessageSink($tstamp, $senderID, $message, $data)
+    public function MessageSink(int $tstamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
@@ -101,7 +101,7 @@ class NUTClient extends IPSModule
         }
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -242,7 +242,7 @@ class NUTClient extends IPSModule
         }
     }
 
-    private function SetUpdateInterval()
+    private function SetUpdateInterval(): void
     {
         $sec = $this->ReadPropertyInteger('update_interval');
         $msec = $sec > 0 ? $sec * 1000 : 0;
@@ -259,7 +259,7 @@ class NUTClient extends IPSModule
         return $list;
     }
 
-    private function findVariables($objID, &$objList)
+    private function findVariables($objID, &$objList): void
     {
         $chldIDs = IPS_GetChildrenIDs($objID);
         foreach ($chldIDs as $chldID) {
@@ -510,7 +510,7 @@ class NUTClient extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->CommonRequestAction($ident, $value)) {
             return;
@@ -532,7 +532,7 @@ class NUTClient extends IPSModule
         }
     }
 
-    private function TestAccess()
+    private function TestAccess(): void
     {
         if ($this->GetStatus() == IS_INACTIVE) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -621,7 +621,7 @@ class NUTClient extends IPSModule
         $this->PopupMessage($txt);
     }
 
-    private function ShowVars()
+    private function ShowVars(): void
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -668,7 +668,7 @@ class NUTClient extends IPSModule
         $this->PopupMessage($txt);
     }
 
-    private function UpdateData()
+    private function UpdateData(): void
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -845,7 +845,7 @@ class NUTClient extends IPSModule
         return $value;
     }
 
-    private function doCommunication($fp, $cmd, $args, &$lines)
+    private function doCommunication($fp, $cmd, $args, &$lines): bool
     {
         $query = $cmd;
         if ($args != '') {
@@ -984,7 +984,7 @@ class NUTClient extends IPSModule
         return $lines;
     }
 
-    private function extractError($lines)
+    private function extractError($lines): string|false
     {
         if (count($lines) > 0 && preg_match('/^ERR (.*)$/', $lines[0], $r)) {
             return $r[1];
@@ -992,7 +992,7 @@ class NUTClient extends IPSModule
         return false;
     }
 
-    private function checkOK($lines)
+    private function checkOK($lines): bool
     {
         if (count($lines) > 0 && $lines[0] == 'OK') {
             return true;
@@ -1000,7 +1000,7 @@ class NUTClient extends IPSModule
         return false;
     }
 
-    public function ExecuteList(string $subcmd, string $varname)
+    public function ExecuteList(string $subcmd, string $varname): false|array
     {
         $this->SendDebug(__FUNCTION__, 'subcmd=' . $subcmd . ', varname=' . $varname, 0);
         switch ($subcmd) {
@@ -1080,7 +1080,7 @@ class NUTClient extends IPSModule
         return $arr;
     }
 
-    public function ExecuteGet(string $subcmd, string $varname)
+    public function ExecuteGet(string $subcmd, string $varname): false|array
     {
         $this->SendDebug(__FUNCTION__, 'subcmd=' . $subcmd . ', varname=' . $varname, 0);
         switch ($subcmd) {
@@ -1152,7 +1152,7 @@ class NUTClient extends IPSModule
         return $elem;
     }
 
-    public function ExecuteSet(string $varname, string $value)
+    public function ExecuteSet(string $varname, string $value): bool
     {
         $this->SendDebug(__FUNCTION__, 'varname=' . $varname . ', value=' . $value, 0);
 
@@ -1173,7 +1173,7 @@ class NUTClient extends IPSModule
         return true;
     }
 
-    public function ExecuteCmd(string $cmdname)
+    public function ExecuteCmd(string $cmdname): bool
     {
         $this->SendDebug(__FUNCTION__, 'cmdname=' . $cmdname, 0);
 
@@ -1194,7 +1194,7 @@ class NUTClient extends IPSModule
         return true;
     }
 
-    public function ExecuteHelp()
+    public function ExecuteHelp(): string|false
     {
         $this->SendDebug(__FUNCTION__, '', 0);
         $lines = $this->performQuery('HELP', '');
@@ -1204,7 +1204,7 @@ class NUTClient extends IPSModule
         return $lines[0];
     }
 
-    public function ExecuteVersion()
+    public function ExecuteVersion(): string|false
     {
         $this->SendDebug(__FUNCTION__, '', 0);
         $lines = $this->performQuery('VER', '');
@@ -1214,7 +1214,7 @@ class NUTClient extends IPSModule
         return $lines[0];
     }
 
-    public function ExecuteLogin()
+    public function ExecuteLogin(): bool
     {
         $this->SendDebug(__FUNCTION__, '', 0);
 
@@ -1235,7 +1235,7 @@ class NUTClient extends IPSModule
         return true;
     }
 
-    public function ExecuteLogout()
+    public function ExecuteLogout(): bool
     {
         $this->SendDebug(__FUNCTION__, '', 0);
 
@@ -1251,7 +1251,7 @@ class NUTClient extends IPSModule
         return true;
     }
 
-    private function decodeStatus($tags, &$code, &$info)
+    private function decodeStatus($tags, &$code, &$info): void
     {
         $maps = [
             [
@@ -1365,7 +1365,7 @@ class NUTClient extends IPSModule
         $this->SendDebug(__FUNCTION__, 'tags=' . $tags . ' => code=' . $code . ', info=' . $info, 0);
     }
 
-    private function getFieldMap()
+    private function getFieldMap(): array
     {
         $map = [
             [
