@@ -1,5 +1,13 @@
 # Versions-Historie
 
+- 2.0.1 @ 23.12.2026 15:43
+  - Neu: Passwort im Formular verdeckt, mit _einblenden_ lesbar
+  - Änderung: Schaltflächen _Modul-Informationen_ und _Ressourcenverbrauch_ nur noch im Panel „Protokollierung und Debug“
+  - interne Änderungen
+    - Übersetzungsdateien: eindeutige Gliederungs-Marker (gültiges JSON)
+  - update submodule CommonStubs
+    - Panel „Protokollierung und Debug“ mit Modul-Informationen/Ressourcenverbrauch, verdeckte Felder mit _einblenden_, Zuordnung des WebHooks prüfbar, Datenfluss-Helfer, Listen im Formular (Referenzen, Ressourcenverbrauch) 5 bis 20 Zeilen hoch
+
 - 2.0 @ 20.12.2026 09:30
   - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
     - die Statusvariablen sind schreibgeschützt, `SetValue()` aus eigenen Skripten ist nicht mehr möglich

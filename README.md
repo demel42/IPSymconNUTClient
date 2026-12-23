@@ -143,7 +143,7 @@ Die Nutzung der FUnktionen hängt aber von dem NUT-Server ab und setzt auch Kenn
 | Aktualisierungsintervall              | integer  | 30           | Häufigkeit des Datenabrufs |
 |                                       |          |              | |
 | Benutzer                              | string   |              | Benutzername, sofern der NUT-Server so abgesichert ist |
-| Passwort                              | string   |              | Passwort zu dem Benutzernamen |
+| Passwort                              | string   |              | Passwort zu dem Benutzernamen; verdeckt, mit _einblenden_ lesbar |
 |                                       |          |              | |
 | vordefinierte Datenpunkte             | Tabelle  |              | siehe oben |
 |  ... verwenden                        | bool     |              | Datenpunkt benutzen |
@@ -161,7 +161,7 @@ Variablen erhalten statt der Variablenprofile eine Darstellung (_Wertanzeige_; d
 Bei Darstellungen legt das Modul keine Variablenprofile an; vorhandene bleiben erhalten und lassen sich im Experten-Bereich mit „Nicht mehr benutzte Variablenprofile löschen“ entfernen (nur Profile, die keine Variable mehr verwendet; Verwendung z. B. in Skripten wird nicht geprüft).
 Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Eine eigene Darstellung bzw. ein eigenes Profil an einer Variable hat Vorrang.
 
-Das Passwort erscheint im Debug normalerweise maskiert (`***`); im Panel _Protokollierung und Debug_ kann es für eine begrenzte Zeit unmaskiert angezeigt werden.
+Das Passwort erscheint im Debug normalerweise maskiert (`***`); im Panel _Protokollierung und Debug_ kann es für eine begrenzte Zeit unmaskiert angezeigt werden. Dort stehen auch die Schaltflächen _Modul-Informationen_ und _Ressourcenverbrauch_.
 
 #### Aktionen
 
@@ -171,7 +171,7 @@ Das Passwort erscheint im Debug normalerweise maskiert (`***`); im Panel _Protok
 | Anzeige der Variablen      | alle Datenpunkte der USV anzeigen |
 | Beschreibung der Variablen | Link zur NUT-Dokumentation der Datenpunkte |
 | Aktualisiere Daten         | Daten sofort abrufen |
-| Experten-Bereich           | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen, Modul-Informationen, Ressourcenverbrauch |
+| Experten-Bereich           | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen |
 
 #### Variablenprofile
 

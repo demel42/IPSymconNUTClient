@@ -1,7 +1,7 @@
 {
 	"translations": {
 		"de": {
-			"__variableprofile__": "NUTC.Status",
+			"__variableprofile: NUTC.Status__": "",
 			"on line": "Netzbetrieb",
 			"on battery": "Batteriebetrieb",
 			"low battery": "niedriger Batterieladung",

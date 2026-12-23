@@ -3,7 +3,7 @@
 		"de": {
 			"NUT Client (Network UPS Tools)": "NUT Client (Netzwerk-USV-Tools)",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
 			"Hostname must be specified": "Hostname muss angegeben werden",
 			"Port must be specified": "Port muss angegeben werden",
 			"UPS-Identification must be specified": "USV-Identification muss angegeben werden",
@@ -56,7 +56,7 @@
 			"Output frequency": "Ausgangsfrequenz",
 			"Last update": "letzte Aktualisierung",
 
-			"__variable__": "DP_ups_status_info",
+			"__variable: DP_ups_status_info__": "",
 			"NUT-service not reachable": "NUT-Dienst ist nicht erreichbar",
 			"unable to connect NUT-server": "keine Verbindung zum NUT-Server",
 
@@ -66,14 +66,14 @@
 			"Test access": "Zugang prüfen",
 			"Update data": "Aktualisiere Daten",
 
-			"__function__": "TestAccess",
+			"__function: TestAccess__": "",
 			"access failed": "Zugang fehlgeschlagen",
 			"access succeeded": "Zugang erfolgreich",
 			"UPS found": "USV gefunden",
 			"Warning: the specified UPS ID is unknown": "Achtung: die angegebenen USV-ID ist unbekannt",
 			"datapoints not found in data": "nicht in den Daten enthaltenen Datenpunkte",
 
-			"__function__": "ShowVars",
+			"__function: ShowVars__": "",
 			"Got no datapoints": "keine Datenpunkte empfangen",
 
 			"__end__": ""

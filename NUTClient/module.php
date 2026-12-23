@@ -336,11 +336,7 @@ class NUTClient extends IPSModuleStrict
                     'name'    => 'user',
                     'caption' => 'Username'
                 ],
-                [
-                    'type'    => 'PasswordTextBox',
-                    'name'    => 'password',
-                    'caption' => 'Password'
-                ],
+                $this->GetSecretFormItem('password', 'Password'),
             ],
             'caption' => 'Authentification (optional)',
         ];
@@ -501,7 +497,6 @@ class NUTClient extends IPSModuleStrict
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
-                $this->GetInformationFormItem(),
             ]
         ];
 
